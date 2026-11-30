@@ -1,139 +1,172 @@
 ---
-title: 'FRACMATH: A fast and vectorized MATLAB framework for continuum damage mechanics with crack-band regularization'
+title: 'FRACMATH: A vectorized MATLAB framework for crack-band regularized continuum damage with hybrid GPU implementation'
 tags:
   - MATLAB
-  - finite element method
-  - continuum damage mechanics
-  - fracture mechanics
-  - concrete
+  - finite element analysis
+  - continuum damage
   - crack-band regularization
-  - Abaqus
+  - GPU computing
 authors:
   - name: Jaykumar Mavani
-    orcid: 0009-0009-1595-2278
-    affiliation: "1"
+    affiliation: 1
   - name: Madura Pathirage
-    orcid: 0000-0002-6014-0158
-    corresponding: true
-    affiliation: "1"
+    affiliation: 1
 affiliations:
-  - name: Gerald May Department of Civil, Construction, and Environmental Engineering, University of New Mexico, Albuquerque, NM, USA
+  - name: Gerald May Department of Civil, Construction, and Environmental Engineering, University of New Mexico, Albuquerque, New Mexico, United States
     index: 1
-date: 2026-06-22
-submitted_at: 2026-06-22
+date: 24 November 2026
 bibliography: paper.bib
 header-includes:
-  - \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-  - \setlength{\floatsep}{8pt plus 2pt minus 2pt}
-  - \setlength{\intextsep}{8pt plus 2pt minus 2pt}
-  - \setlength{\abovecaptionskip}{4pt}
-  - \setlength{\belowcaptionskip}{0pt}
-  - \renewcommand{\topfraction}{0.92}
-  - \renewcommand{\bottomfraction}{0.82}
-  - \renewcommand{\textfraction}{0.06}
-  - \renewcommand{\floatpagefraction}{0.86}
-  - \setcounter{topnumber}{5}
-  - \setcounter{bottomnumber}{5}
-  - \setcounter{totalnumber}{8}
-  - \makeatletter\def\fps@figure{!htbp}\makeatother
-  - \setlength{\linenumbersep}{2pt}
-  - \renewcommand\linenumberfont{\normalfont\tiny}
+  - |
+    ```{=latex}
+    \usepackage{placeins}
+    \AtBeginDocument{\ifdefined\DraftwatermarkOptions\DraftwatermarkOptions{text={}}\fi}
+    \AtBeginDocument{\ifdefined\rightlinenumbers\rightlinenumbers\setlength{\linenumbersep}{5pt}\fi}
+    \renewenvironment{figure}[1][]{\origfigure[!htbp]}{\endorigfigure}
+    \renewcommand{\topfraction}{0.9}
+    \renewcommand{\bottomfraction}{0.8}
+    \renewcommand{\textfraction}{0.1}
+    ```
 ---
 
 # Summary
 
-`FRACMATH` is an open-source MATLAB framework for finite-element simulation of crack-band-regularized continuum damage mechanics (CDM) in quasi-brittle materials. The code uses a scalar isotropic damage variable, the modified von Mises equivalent strain [@deVree], exponential softening, and Oliver's direction-dependent projected crack-band length [@bazant_oh; @oliver1989]. It keeps the solver, plotting, and constitutive update inside MATLAB, with no MATLAB executable (MEX) files, compiled extensions, or separate build system.
-
-The package includes a two-dimensional (2D) notched three-point bending (3PB) benchmark checked against Abaqus/Standard through an Oliver-matched user material subroutine (UMAT), plus two three-dimensional (3D) MATLAB demonstrations: the Nooru-Mohamed mixed-mode test and Brokenshire's notched beam torsion test. The repository stores source code, input decks, results, plotting scripts, and a theory manual at <https://github.com/jaymavani7/JOSS_FRACMATH> under the MIT license.
+Damage models describe stiffness loss in quasi-brittle materials, such as concrete and rock, and help predict their load-carrying capacity [@bazant1998]. This paper presents FRACMATH, an open MATLAB framework for two- and three-dimensional continuum damage analysis. FRACMATH gives researchers working examples for studying damage models. A user can change the equivalent strain, width or damage law while keeping the mesh and other material settings fixed. Source code, meshes, results, and plotting scripts are provided so the calculations can be reproduced and extended.
 
 # Statement of need
 
-MATLAB remains useful in engineering research because students already know its matrix syntax, plotting tools, debugger, profiler, and sparse linear algebra. This matters for fracture modeling, where a user often needs to inspect element-level strain histories, change a softening law, compare crack-band lengths, and immediately visualize the damage field. `FRACMATH` uses that accessibility to provide a transparent CDM reference implementation rather than a general-purpose finite-element platform.
+When a local model includes strain softening, deformation can concentrate in a band one element wide. A finer mesh makes this band narrower and reduces the energy dissipated during softening. The calculated response therefore changes with the mesh [@bazant1983; @jirasek2002]. Regularization introduces a length scale to obtain mesh-objective energy dissipation during damage localization.
+
+The crack-band method adjusts the softening law using an element length so that the tensile work per unit crack area equals the fracture energy.
+
+Material-point tests provide a first check before a modified model is used in a structural analysis. The supplied code, meshes and results allow others to repeat the calculations. The CPU and hybrid versions also provide a way to examine the time spent on element calculations, data transfer and the global solution.
 
 # State of the field
 
-Open-source finite-element tools already cover many research needs, including OOFEM in C++ [@oofem], FEniCS for Python/C++ workflows [@fenics], Akantu for high-performance fracture simulations [@akantu], and CALFEM as a MATLAB teaching toolbox [@calfem]. These projects are valuable, but extending them for a new damage formulation can require learning a larger architecture, templated interface, wrapper layer, or compiled user-material workflow. Commercial tools such as Abaqus/Standard are also powerful, but custom CDM models generally require user-material subroutines, such as UMAT for Abaqus/Standard or VUMAT for Abaqus/Explicit, plus careful state-variable handling [@abaqus].
+Damage models are available in commercial programs such as ATENA [@cervenka2008], Abaqus [@abaqusTheory2024] and LS-DYNA [@lsdyna]. Some built-in softening models use an element characteristic length to relate the softening response to fracture energy. In an Abaqus user material subroutine, the developer specifies the stress update and uses the characteristic length to calculate the regularized softening parameters.
 
-The closest recent Journal of Open Source Software (JOSS) comparison is `Parallel-CDM` by Eldababy et al. [@parallelcdm], which provides a MATLAB implementation of 2D local and nonlocal CDM with parallel assembly. `FRACMATH` is complementary: its emphasis is direction-dependent Oliver crack-band scaling, the same bandwidth formula in MATLAB and Abaqus, a direct UMAT cross-check on an identical 3PB mesh, and reuse of the scalar damage routine for 3D mixed-mode and torsion-driven crack paths.
+Open-source programs such as OOFEM [@patzak2012] and Kratos Multiphysics [@dadvand2010] also include regularized damage models. These programs support many types of analysis. However, to follow or change one material model, a user may first need to understand a substantial part of the program.
+
+FRACMATH provides a smaller MATLAB implementation focused on regularized continuum damage. Users can change the equivalent strain, characteristic length or damage law and examine the effect on the response. Vectorization replaces repeated element loops with array calculations [@rahman2013; @cuvelier2016]. A hybrid CPU-GPU version and an independent Abaqus user material subroutine (UMAT) are also provided. The work presents the software and its checks; the constitutive model itself is established.
 
 # Software design
 
-The material model follows standard scalar CDM, where damage variables and equivalent-strain histories are used to represent stiffness degradation in quasi-brittle fracture [@deVree; @bazant_planas]. Damage degrades the undamaged stiffness as
+Damage initiates when $\kappa$ exceeds $\varepsilon_0 = f_t/E$. The exponential damage law is
 
-\begin{equation}
-  \boldsymbol{\sigma} = (1-\omega)\mathbb{C}_0:\boldsymbol{\varepsilon},
-  \label{eq:stress}
-\end{equation}
+$$
+d = 1 - \frac{\varepsilon_0}{\kappa}\exp\left[-\frac{\kappa-\varepsilon_0}{\varepsilon_f-\varepsilon_0}\right].
+$$
 
-where $\omega\in[0,1]$ is the damage variable. A history variable stores the maximum equivalent strain so damage cannot heal. Exponential softening is scaled element by element so the dissipated fracture energy matches $G_F$ after crack-band regularization [@bazant_oh]. Instead of using a fixed mesh length, `FRACMATH` computes Oliver's projected characteristic length from the element geometry and the current maximum-principal-strain direction [@oliver1989]. For a three-node triangular finite element (T3, a linear triangle with three corner nodes),
+The softening parameter is
 
-\begin{equation}
-  h(\mathbf{n}) =
-  \frac{2}{\sum_{a=1}^{3}|\nabla N_a \cdot \mathbf{n}|}.
-  \label{eq:oliver-t3}
-\end{equation}
+$$
+\varepsilon_f = \frac{\varepsilon_0}{2} + \frac{G_F}{h\,f_t}.
+$$
 
-The same idea is used for tetrahedra in 3D. In the Abaqus comparison, a preprocessing script writes the T3 shape-function gradients to `oliver_t3_gradN.dat`; the UMAT then recomputes Equation \ref{eq:oliver-t3} from the current principal strain direction. This avoids using Abaqus's built-in characteristic element length variable, `CELENT`, as a fixed crack-band length and keeps the regularization consistent with Oliver's characteristic-length construction [@oliver1989].
+Damage is zero while $\kappa\leq\varepsilon_0$. The fracture energy is $G_F$, and $h$ is the crack-band width. For uniaxial tension with fixed width, the elastic and softening parts give a total tensile work per unit volume of $f_t(\varepsilon_f-\varepsilon_0/2)=G_F/h$.
 
-In Equation \ref{eq:oliver-t3}, $h(\mathbf{n})$ is the direction-dependent projected crack-band length, $\mathbf{n}$ is the unit direction of the current maximum principal strain, $N_a$ is the T3 shape function associated with node $a$, $\nabla N_a$ is its spatial gradient in the element, and the dot denotes the Euclidean inner product.
+The crack-band approach [@bazant1983] relates $h$ to the element geometry using Oliver's projection [@oliver1989]:
 
-The quasistatic solver uses displacement control with a fixed-secant modified Newton iteration in each increment. The secant stiffness is assembled and factored once, displacement residuals are iterated with that fixed matrix, and damage is updated after the displacement solve. Element strains, equivalent strain, history variables, damage, and crack-band lengths are updated with vectorized MATLAB operations, including `pagemtimes`; sparse linear systems use MATLAB's backslash interface, which dispatches to UMFPACK [@umfpack]. This design favors readable vectorized kernels, direct plotting, and reviewer-side inspection over a larger compiled framework.
+$$
+h(\mathbf{n}) = \frac{2}{\displaystyle\sum_{a=1}^{n_v}\left|\nabla N_a\cdot\mathbf{n}\right|}.
+$$
 
-For the Abaqus comparison, `FRACMATH` includes the input deck, the Fortran UMAT, the Oliver-gradient table generator, and extraction scripts for load-CMOD curves, where CMOD is crack-mouth-opening displacement, and damage fields. The MATLAB and Abaqus paths therefore share the same mesh, boundary conditions, fracture energy, tensile strength, and crack-band bandwidth formula. Differences in the plotted response are primarily solver and implementation differences, not changes in the continuum model.
+The unit vector $\mathbf n$ is the local crack normal, taken in the maximum-principal-strain direction. The shape function $N_a$ weights the displacement at local node $a$; $\nabla N_a$ is its spatial gradient. The mesh uses four-node tetrahedral (TET4) elements in 3D and three-node triangular (T3) elements in 2D, so $n_v$ is four and three, respectively. The crack direction is calculated from the full strain tensor in 3D and the in-plane tensor in 2D.
 
-# Benchmarks
+The 2D example starts from `softwarex/start_here.m`. This file sets the increments, CPU threads, CPU or GPU version, width and equivalent strain, then calls `solver_main_3pb.m`. Text files provide nodes, elements and node sets for supports, loading and crack-mouth opening displacement (CMOD).
 
-The main quantitative benchmark is the Grégoire notched 3PB beam [@gregoire2013], modeled with the same refined mesh, material constants, loading, scalar damage law, and Oliver crack-band formula in MATLAB and Abaqus. The 2D mesh uses Abaqus CPS3 elements, where CPS3 denotes a three-node plane-stress triangular element. MATLAB predicts a peak load of 3.63982 kN at CMOD 0.022811 mm; Abaqus predicts 3.60913 kN at CMOD 0.022485 mm. Both simulations localize damage upward from the notch, which is the expected opening-mode (mode-I) crack path for this geometry [@gregoire2013]. The Abaqus UMAT independently evaluates the same damage law and Oliver bandwidth inside a commercial finite-element environment [@abaqus; @oliver1989].
+Before loading, FRACMATH reads the mesh, material properties and boundary conditions. It calculates each element's elastic stiffness once. For each displacement increment, the 2D solver finds the nodal displacements using the damage from the previous increment. The resulting strains are used to calculate equivalent strain, crack direction and width, and to update history and damage. The element stiffness matrices are then assembled again, and the load, CMOD, damage and force imbalance are saved. This process continues to the final prescribed displacement.
 
-| Quantity | MATLAB | Abaqus + UMAT |
-|---|---:|---:|
-| Peak load (N) | 3639.82 | 3609.13 |
-| CMOD at peak (mm) | 0.022811 | 0.022485 |
-| Solver/submit wall-clock (s) | 547.58 | 1996.25 |
-| End-to-end/internal time (s) | 590.54 | 1968.00 |
+The 3D examples use the same damage law, with the crack direction calculated from the full strain tensor. Their solution procedures differ. Pure tension uses Newton-Raphson iterations to satisfy force equilibrium and reduces the loading increment when needed. Mixed-mode loading uses a measure of local opening to control loading while the boundary displacements and equilibrium are solved together. Torsion repeats the displacement solution and applies only part of the calculated damage change before solving again.
 
-Table: 2D 3PB comparison using the same mesh, material law, and Oliver T3 crack-band bandwidth. \label{tab:abqcompare}
+Element calculations are carried out together in MATLAB arrays, rather than in a separate loop for each element [@rahman2013; @cuvelier2016]. In the hybrid version, element strains and damage are calculated on the GPU because these calculations can be performed independently. The element results return to the CPU, which assembles the global stiffness matrix and solves for nodal displacements. Both 2D versions use Cholesky factorization for the sparse system; if this factorization fails, the solver uses LU factorization.
 
-![3PB mesh and damage fields: (a) CPS3 mesh and support/load layout; (b) Abaqus UMAT final fully damaged elements; (c) MATLAB damage field at peak load; (d) MATLAB post-peak damage field. \label{fig:b1-compact}](images/fig_b1_compact.png){ width=100% }
+Abaqus uses the material model through the UMAT [@abaqusUser2024]. During its equilibrium iterations, Abaqus sends strain and stored state variables to the UMAT. The UMAT calculates stress, updates the state variables and returns the secant material stiffness. Abaqus assembles and solves the global equations and repeats this process as needed. The 2D MATLAB solver makes one damage update per increment, whereas the 3D tension and mixed-mode solvers iterate until their equilibrium tolerance is met.
 
-The stored timing logs for this benchmark run report MATLAB R2024a using one thread and Abaqus/Standard 2023 using four threads. The MATLAB solver wall-clock time was 547.58 s, while the Abaqus submit-to-completion time was 1996.25 s. MATLAB time was dominated by stiffness assembly, not by the sparse solve. The timing should not be read as a universal speed claim, because solver settings, output requests, hardware, and Abaqus licensing can all change wall-clock time.
-
-![3PB response and timing: (a) MATLAB and Abaqus load-CMOD response; (b) wall-clock comparison; (c) MATLAB timing breakdown. \label{fig:b1-results}](images/fig_b1_results.png){ width=98% }
-
-The Nooru-Mohamed benchmark checks mixed-mode 3D cracking in a double-edge-notched concrete panel under combined tension and shear [@nooru1992]. The same scalar CDM routine uses four-node linear tetrahedral (TET4) elements and Oliver crack-band scaling [@oliver1989]. The simulated damage bands initiate at the two notch tips and coalesce across the ligament, matching the qualitative experimental crack-path pattern.
-
-![Nooru-Mohamed mixed-mode benchmark: (a) boundary conditions; (b) 3D mesh; (c) experimental crack path from the OOFEM gallery [@oofem_nooru_gallery]. \label{fig:b2-mesh}](images/fig_b2_mesh.png){ width=100% }
-
-![Nooru-Mohamed damage evolution from first localization to coalescence in a 3-by-3 sequence. \label{fig:b2-damage-evolution}](images/nooru_damage_evolution_3x3.png){ width=100% }
-
-This example is included because mixed-mode response is a common failure point for simplified fracture implementations. In the simulation, the crack-band direction changes as the principal strain field evolves, so the projected bandwidth is recomputed rather than assigned from a constant element size. The resulting localization band does not remain a straight mode-I notch extension; it bends across the ligament in the same qualitative direction as the reported experimental crack path.
-
-Brokenshire's torsion benchmark tests whether the same formulation can recover a curved 3D fracture surface in a notched plain concrete beam [@jefferson_torsion]. The model uses a prescribed twist, TET4 elements, and the same damage update. The computed band nucleates at the notch front and rotates toward the loaded corner, consistent with the experimentally recovered fracture surface.
-
-![Brokenshire torsion benchmark: geometry and experimental fractured specimen from Jefferson et al. [@jefferson_torsion]. \label{fig:b3-mesh}](images/fig_b3_mesh.png){ width=96% }
-
-The torsion case is deliberately different from the 3PB validation: it contains out-of-plane cracking, a nonuniform stress state, and a visibly curved fracture surface. The 3D examples are intended as qualitative crack-path demonstrations; only the 2D 3PB case is quantitatively cross-checked against Abaqus.
-
-![Torsion damage evolution over the imposed twist history. \label{fig:b3-damage-evolution}](images/fig_b3_damage_evolution.png){ width=100% }
+The UMAT uses the supplied element gradients for Oliver's width. Missing entries use the Abaqus characteristic length.
 
 # Research impact statement
 
-`FRACMATH` provides a reproducible reference workflow for CDM and crack-band studies. Its immediate scholarly value is the paired MATLAB/Abaqus 3PB benchmark, where the MATLAB solver is cross-checked against an independent Abaqus UMAT on the same mesh and material data. The repository also provides benchmark inputs, stored output data, plotting scripts, and 2D and 3D examples that can be reused for teaching, method comparison, and future extensions of crack-band regularization.
+The authors used FRACMATH to study how mesh size, crack-band width and the choice of equivalent strain affect the calculated response in three-point bending. They also used it to compare three meshes in the Nooru-Mohamed tension example. The [model inputs, output histories and plotting scripts](https://github.com/Jaykumar9033/FRACMATH/tree/1a27497e8a9fb72b4128cf63c5b3ffb803c8f28b/softwarex) accompany these studies.
 
-# Software availability
+The material model is checked with ten strain histories: zero strain, elastic and damaging tension, compression, pure shear, biaxial strain, rotated strain, unloading, reloading and split input. MATLAB and the UMAT give equivalent strain, history, stress and damage within the tolerance of $2\times10^{-10}$ absolute plus $2\times10^{-10}$ relative difference.
 
-The repository contains MATLAB source code, Abaqus UMAT files, benchmark input decks, plotting scripts, updated results, a theory manual, `LICENSE`, `CITATION.cff`, `CONTRIBUTING.md`, and reproducibility instructions. Reviewers can run the smoke tests from the repository root with `matlab -batch "addpath('tests'); run_smoke_checks"`. The test suite has been checked on MATLAB R2022a, R2023a, and R2024a across Linux, macOS, and Windows. A release archive digital object identifier (DOI) should be added before final JOSS acceptance.
+The medium-mesh peaks are 4.205 kN in MATLAB and 4.087 kN in Abaqus, a 2.88% difference relative to Abaqus. The fine-mesh peaks are 4.459 and 4.339 kN, a 2.78% difference. Abaqus accepts only converged increments.
 
-# Limitations
+![Fixed-increment 2D comparison. (a) Beam geometry and medium CPS3 mesh. (b,c) Completed medium- and fine-mesh load-CMOD responses. Dots mark peak loads.](figures/figure1_fixed_advanced.pdf){width=100%}
 
-`FRACMATH` is quasistatic and does not include inertia, rate effects, contact, plasticity, or unilateral crack closure. Damage is isotropic and scalar, so anisotropic stiffness recovery and cyclic loading are outside the current scope. Crack-band scaling controls mesh-objective energy dissipation but does not introduce a physical material length scale. These additions are compatible with the current framework, because the code already separates element-level history variables, constitutive updates, sparse assembly, and plotting.
+| Mesh | Area-based width (kN) | Oliver's width (kN) |
+|:--|--:|--:|
+| Coarse | 4.113 | 4.194 |
+| Medium | 4.123 | 4.205 |
+| Fine | 4.400 | 4.459 |
+
+: Three-point bending peak loads for the two crack-band width definitions.
+
+The peak-load range divided by the three-mesh mean is 6.80% for the area-based width and 6.19% for Oliver's width.
+
+On the coarse mesh, modified von Mises and Rankine stress give peak loads of 4.194 and 4.781 kN, respectively. The difference is 13.99%, although the other settings are unchanged. Both runs reach $\text{-}0.1$ mm, with maximum force imbalances after the damage update of 1.13-1.21%. The two measures give different responses because modified von Mises uses the strain invariants and strength ratio, whereas Rankine stress uses the largest positive undamaged principal stress.
+
+![Two-dimensional sensitivity studies of the three-point bending beam with 2,000 increments.](figures/equivalent_strain_comparison.pdf){width=100%}
+
+The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{-6}$; the largest residual is $9.69\times10^{-7}$. The three meshes give similar responses for this loading case.
+
+```{=latex}
+\FloatBarrier
+\begingroup
+\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
+\setlength{\intextsep}{4pt}
+```
+
+![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=100%}
+
+![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=100%}
+
+```{=latex}
+\endgroup
+```
+
+The second study uses small and large geometrically similar beams, each with three meshes. The problems have 3,772-101,088 degrees of freedom. Runs use an Intel Core i9-13900 processor, an NVIDIA RTX A2000 12 GB GPU and MATLAB R2024b Update 6. MATLAB CPU1 and CPU8 use one and eight computational threads. Abaqus CPU1 and CPU8 use `cpus=1` and `cpus=8`. MATLAB uses 2,000 fixed increments, while Abaqus uses the hardware study's saved increment settings.
+
+One-thread MATLAB has the lowest median MATLAB time for completing the loading increments in all six cases. Eight MATLAB threads take about 4-10% longer. Eight Abaqus threads reduce analysis time in five of the six cases. The hybrid GPU time is about 23% higher than CPU1 for the smallest problem and 3% higher for the largest. The hybrid time includes transfers, CPU assembly and CPU factorization. These findings apply to the tested problems and workstation.
+
+| Size | Mesh | DOFs | MATLAB CPU1 | MATLAB CPU8 | Hybrid GPU | Abaqus CPU1 | Abaqus CPU8 |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| Small | coarse | 3,772 | 31.3 | 33.8 | 38.5 | 158 | 234 |
+| Small | medium | 14,686 | 131.2 | 144.0 | 146.1 | 832 | 403 |
+| Small | fine | 25,534 | 232.3 | 251.8 | 255.0 | 1667 | 691 |
+| Large | coarse | 14,686 | 127.6 | 140.0 | 147.0 | 819 | 398 |
+| Large | medium | 56,954 | 598.9 | 639.6 | 626.4 | 4380 | 1586 |
+| Large | fine | 101,088 | 1155.5 | 1206.0 | 1193.9 | 8548 | 2947 |
+
+: Measured times in seconds for the five computing configurations. Each entry gives the median of three runs.
+
+The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire1996; @jefferson2004; @jefferson2005]. One end is fixed, and the other is rotated by 0.003 rad over 140 increments.
+
+```{=latex}
+\FloatBarrier
+\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
+\setlength{\intextsep}{4pt}
+```
+
+![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=100%}
+
+![Damage at six increments. The torque–rotation markers in panel (b) identify these states.](figures/torsion_damage_progression.pdf){width=100%}
+
+![Final damage views. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=100%}
+
+![Torsion specimen halves. (n) Simulated halves at increment 140, separated along the weakest surface through the damage band. (o) Supplied schematic of separated halves for Brokenshire's torsion test [@brokenshire1996].](figures/torsion_specimen_halves.pdf){width=100%}
 
 # AI usage disclosure
 
-Generative AI tools were used to assist with manuscript wording and formatting, code organization, and implementation support. They were not used as an authority for scientific claims. The authors reviewed and verified the equations, code, numerical results, figures, references, and manuscript content.
+OpenAI Codex (GPT-6) assisted with manuscript editing, formatting and preparation of the JOSS figures and PDF. Generative AI was also used earlier for wording, formatting and implementation support. The authors reviewed and edited the content and take responsibility for the scientific claims, equations, code, results, figures and references.
 
 # Acknowledgements
 
-The authors acknowledge support from the National Aeronautics and Space Administration (NASA), and the New Mexico Space Grant Consortium under grant 80NSSC22M0044, and from the New Mexico Department of Finance and Administration under grant ZI5044-MG25-109. The opinions and conclusions are those of the authors and do not necessarily reflect the views of the sponsors.
+The authors acknowledge support from the National Aeronautics and Space Administration (NASA) and the New Mexico Space Grant Consortium under grant 80NSSC22M0044. The funders had no role in study design, data analysis, manuscript writing or the decision to submit for publication.
 
 # References
+
+```{=latex}
+\small
+```
