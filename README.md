@@ -77,7 +77,7 @@ Code support: [Jaykumar Mavani](mailto:jmavani@unm.edu). The paper corresponding
 
 ## Development history
 
-FRACMATH was developed across two GitHub repositories. The timeline distinguishes dates recorded in Git from dates supported by a public review or release record. All dates below are UTC.
+The authors began developing FRACMATH about two years before this submission preparation. Earlier work was developed outside the public GitHub record and was uploaded together later. The public record spans two GitHub repositories. The timeline distinguishes dates recorded in Git from dates supported by a public review or release record. All dates below are UTC.
 
 | Date | Record |
 | --- | --- |
