@@ -1,6 +1,10 @@
 # 3D Nooru-Mohamed benchmark
 
-This folder contains the 3D Nooru-Mohamed validation case used in the FRACMATH paper.
+This folder contains the illustrative proportional-loading Nooru-Mohamed
+case used in the FRACMATH SoftwareX manuscript. Its archived response is
+diagnostic: 894 of 900 increments exceed the equilibrium tolerance. The
+separate three-mesh pure-tension numerical consistency study is in
+[`softwarex/reproducibility/unified_softening_20261014/mesh_study/`](../softwarex/reproducibility/unified_softening_20261014/README.md).
 
 ## Folder map
 
@@ -24,3 +28,5 @@ Short version:
 | Path | Contents |
 | --- | --- |
 | `Mesh/out_NR_vectorized_LIVE_damage_mesh/` | Primary result CSV, final state, and damage images |
+
+The completed current mixed-mode calculation is separate from these earlier images. Its source, accepted restart and verification are in `../softwarex/reproducibility/unified_softening_20261014/mixed_mode_solver_20261021/`.

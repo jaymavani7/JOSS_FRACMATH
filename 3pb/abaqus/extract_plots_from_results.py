@@ -185,16 +185,16 @@ def last_damage_frame_index(step):
             return idx
     return len(step.frames) - 1 if len(step.frames) else None
 
-def write_omega_csv(frame, path):
+def write_omega_csv(frame, path, threshold=DEFAULT_THRESHOLD):
     with open(path, "w") as handle:
         handle.write("# element_id, ip, omega\n")
         if frame is None:
-            return 0, -1.0
+            return 0, -1.0, 0
         field, comp, _ = get_damage_field(frame)
         if field is None:
-            return 0, -1.0
+            return 0, -1.0, 0
 
-        count, max_omega = 0, -1.0e99
+        count, max_omega, cracked = 0, -1.0e99, 0
         for value in field.values:
             try:
                 omega = float_component(value.data, comp)
@@ -205,7 +205,9 @@ def write_omega_csv(frame, path):
             count += 1
             if omega > max_omega:
                 max_omega = omega
-    return count, max_omega if max_omega > -1.0e98 else -1.0
+            if omega >= threshold:
+                cracked += 1
+    return count, max_omega if max_omega > -1.0e98 else -1.0, cracked
 
 def dump_mesh(odb, plotdata_dir):
     assembly = odb.rootAssembly
@@ -348,21 +350,22 @@ def extract_from_odb(odb_path, threshold=DEFAULT_THRESHOLD):
                 postpeak_time = times[idx]
                 break
 
-        peak_frame = closest_damage_frame_index(step, peak_time)
         postpeak_frame = closest_damage_frame_index(step, postpeak_time, prefer_at_or_after=True)
         final_frame = last_damage_frame_index(step)
 
         instance_name = dump_mesh(odb, plotdata_dir)
         snapshot_rows = []
         for frame_idx, name in (
-            (peak_frame, "omega_peak.csv"),
             (postpeak_frame, "omega_postpeak.csv"),
+            (postpeak_frame, "omega_fully_cracked.csv"),
             (final_frame, "omega_last.csv"),
         ):
             frame = step.frames[frame_idx] if frame_idx is not None else None
-            count, max_omega = write_omega_csv(frame, os.path.join(plotdata_dir, name))
+            count, max_omega, cracked = write_omega_csv(frame,
+                                                        os.path.join(plotdata_dir, name),
+                                                        threshold)
             frame_time = float(frame.frameValue) if frame is not None else -1.0
-            snapshot_rows.append((name, frame_idx, frame_time, count, max_omega))
+            snapshot_rows.append((name, frame_idx, frame_time, count, max_omega, cracked))
 
         write_timing(results_dir, odb_path, peak_load, peak_cmod, len(rows))
 
@@ -379,9 +382,9 @@ def extract_from_odb(odb_path, threshold=DEFAULT_THRESHOLD):
             handle.write("Postpeak history time: %.9f\n" % postpeak_time)
             handle.write("Damage threshold used by plotter: %.2f\n" % threshold)
             handle.write("\nSnapshots written from nearest available damage field frame:\n")
-            for name, frame_idx, frame_time, count, max_omega in snapshot_rows:
-                handle.write("  %-20s frame=%s time=%.9f rows=%d max_omega=%.6f\n" %
-                             (name, str(frame_idx), frame_time, count, max_omega))
+            for name, frame_idx, frame_time, count, max_omega, cracked in snapshot_rows:
+                handle.write("  %-24s frame=%s time=%.9f rows=%d max_omega=%.6f cracked=%d\n" %
+                             (name, str(frame_idx), frame_time, count, max_omega, cracked))
 
         print("Wrote %s" % load_cmod_csv)
         print("Wrote plotdata to %s" % plotdata_dir)

@@ -1,0 +1,43 @@
+{
+  "title": "FRACMATH: A vectorized MATLAB framework for crack-band regularized continuum damage with hybrid GPU implementation",
+  "upload_type": "software",
+  "description": "FRACMATH provides vectorized MATLAB continuum damage calculations with crack-band regularization, a hybrid CPU-GPU implementation and an Abaqus plane-stress UMAT. The SoftwareX package contains source code, meshes, ten material-point checks, matched three-point bending comparisons, width and equivalent-strain studies, current 3D pure-tension and mixed-mode verification, illustrative damage fields and five-configuration timing records. Saved results and plotting scripts support reproduction. Earlier mixed-mode images are identified separately from the completed current calculation. Cite the exact repository commit; the earlier numerical-core DOI identifies a separate archive.",
+  "creators": [
+    {
+      "name": "Mavani, Jaykumar",
+      "affiliation": "University of New Mexico",
+      "orcid": "0009-0009-1595-2278"
+    },
+    {
+      "name": "Pathirage, Madura",
+      "affiliation": "University of New Mexico",
+      "orcid": "0000-0002-6014-0158"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "version": "current",
+  "keywords": [
+    "fracture mechanics",
+    "continuum damage mechanics",
+    "crack-band regularization",
+    "finite element method",
+    "MATLAB",
+    "Abaqus",
+    "UMAT",
+    "hybrid GPU",
+    "SMP"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Jaykumar9033/FRACMATH",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.23138595",
+      "relation": "isRelatedTo",
+      "scheme": "doi"
+    }
+  ]
+}

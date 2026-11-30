@@ -1,6 +1,7 @@
 # Contributing to FRACMATH
 
-Thank you for your interest in improving FRACMATH. This repository is prepared for open review and for reproducible research use.
+Thank you for your interest in improving FRACMATH. This repository is prepared
+for journal review and reproducible research use.
 
 ## Reporting issues
 
@@ -14,7 +15,9 @@ Please use GitHub Issues to report problems, unclear documentation, failed repro
 
 ## Asking for support
 
-For reviewer or user support, open a GitHub Issue with a short title and the workflow name, for example `3PB MATLAB solver`, `Abaqus UMAT`, `Nooru-Mohamed`, `torsion`, or `JOSS paper`.
+For user support, open a GitHub Issue with a short title and the
+workflow name, for example `3PB MATLAB solver`, `Abaqus UMAT`,
+`Nooru-Mohamed`, `torsion`, or `SoftwareX manuscript`.
 
 ## Proposing changes
 
@@ -29,4 +32,6 @@ Small documentation fixes can be proposed directly in a pull request. For solver
 
 ## Authorship and citation
 
-Contributions will be acknowledged according to their role and scope. If you use FRACMATH in research, please cite the software metadata in `CITATION.cff` and the associated JOSS paper after publication.
+Contributions will be acknowledged according to their role and scope. If you
+use FRACMATH in research, please cite the software metadata in `CITATION.cff`.
+The Zenodo DOI in `CITATION.cff` identifies the earlier numerical-core archive. Cite the exact current Git commit and the SoftwareX article when it is published.

@@ -1,2 +1,5 @@
-﻿numpy
+numpy
+scipy
 matplotlib
+pillow
+psutil

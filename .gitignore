@@ -36,3 +36,35 @@ abaqus.rpy*
 
 # Keep scientific outputs in git unless intentionally removed.
 # Large Abaqus *.odb files are tracked through Git LFS via .gitattributes.
+*.spl
+
+# Preserve completed study logs as reproducibility evidence.
+!softwarex/reproducibility/mesh_study/**/run.log
+!softwarex/reproducibility/mesh_study/**/abaqus.log
+!softwarex/reproducibility/mesh_study/**/build.log
+!softwarex/reproducibility/mesh_study/material_tests/*_test.log
+!softwarex/reproducibility/mesh_study/**/Gregoire_3PB.log
+
+!softwarex/reproducibility/mesh_study/**/extract.log
+!softwarex/reproducibility/fixed_increment_extension/**/*.log
+!softwarex/reproducibility/fixed_increment_retry/**/*.log
+# The previous baseline reference remains in the local archive only.
+softwarex/reproducibility/fixed_increment_retry/baseline/archived_reference_before_fresh_retry/
+# Abaqus host environment dumps are not scientific input files.
+softwarex/reproducibility/fixed_increment_extension/**/Gregoire_3PB.env
+softwarex/reproducibility/fixed_increment_retry/**/Gregoire_3PB.env
+!softwarex/reproducibility/nooru_25mm_coarse/**/*.log
+!softwarex/reproducibility/nooru_25mm_coarse/*.log
+
+# Submission paperwork is maintained outside the software repository.
+/softwarex/manuscript.tex
+/softwarex/manuscript.pdf
+/softwarex/Highlights.txt
+/softwarex/cover_letter.txt
+/softwarex/author_confirmation.txt
+/softwarex/SUBMISSION_CHECKLIST.md
+/softwarex/submission_checks.json
+/softwarex/code_figure_audit.json
+
+!softwarex/reproducibility/equivalent_strain_study*/**/*.log
+/softwarex/equivalent_strain_results/

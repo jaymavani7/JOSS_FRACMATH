@@ -46,14 +46,14 @@ if os.path.exists(lc_csv):
               (peak_load, peak_cmod, peak_idx))
 
         pp_cmod = 0.3
-        pp_idx  = peak_idx
+        pp_idx  = len(rows) - 1
         for i, (c, r) in enumerate(rows):
             if c > pp_cmod:
                 pp_idx = i
                 break
         print('Post-peak row %d: CMOD=%.4f mm' % (pp_idx, rows[pp_idx][0]))
 else:
-    print('WARNING: %s not found; will use last frame for peak.' % lc_csv)
+    print('WARNING: %s not found; will use last frame for post-peak.' % lc_csv)
 
 odb  = openOdb(path=odb_path, readOnly=True)
 step = odb.steps[list(odb.steps.keys())[-1]]
@@ -75,18 +75,14 @@ def nearest_frame(target_frac):
 
 if rows:
     n_rows   = len(rows)
-    pk_frac  = float(peak_idx) / max(n_rows - 1, 1)
     pp_frac  = float(pp_idx)   / max(n_rows - 1, 1)
-    peak_fi  = nearest_frame(pk_frac)
     pp_fi    = nearest_frame(pp_frac)
 else:
-    peak_fi  = nf - 1
     pp_fi    = nf - 1
 last_fi = nf - 1
 
-print('Field-frame indices → peak: %d (t=%.4f)  postpeak: %d (t=%.4f)  last: %d (t=%.4f)'
-      % (peak_fi, frame_times[peak_fi],
-         pp_fi,   frame_times[pp_fi],
+print('Field-frame indices -> postpeak: %d (t=%.4f)  last: %d (t=%.4f)'
+      % (pp_fi,   frame_times[pp_fi],
          last_fi, frame_times[last_fi]))
 
 def get_damage_field(frame):
@@ -123,8 +119,8 @@ def write_omega(frame, path):
                 mx = w
     return n, mx
 
-for fi, name in ((peak_fi, 'omega_peak.csv'),
-                 (pp_fi,   'omega_postpeak.csv'),
+for fi, name in ((pp_fi,   'omega_postpeak.csv'),
+                 (pp_fi,   'omega_fully_cracked.csv'),
                  (last_fi, 'omega_last.csv')):
     fr = step.frames[fi]
     n, mx = write_omega(fr, os.path.join(pd_dir, name))

@@ -237,8 +237,8 @@ def try_plot(pd_dir, out_dir, thresh):
               % (os.path.basename(base), idx.size,
                  (omega.max() if omega.size else 0.0)))
 
-    one_fig('omega_peak.csv',     'peak load',  os.path.join(out_dir, 'abaqus_fig_damage_peak'))
     one_fig('omega_postpeak.csv', 'post-peak',  os.path.join(out_dir, 'abaqus_fig_damage_postpeak'))
+    one_fig('omega_fully_cracked.csv', 'fully cracked', os.path.join(out_dir, 'abaqus_fig_damage_fully_cracked'))
     one_fig('omega_last.csv',     'last step',  os.path.join(out_dir, 'abaqus_fig_damage_last_step'))
     return True
 
@@ -306,11 +306,11 @@ def main():
     inst_name = dump_mesh(odb, pd_dir)
     diag.append('Instance: %s' % inst_name)
     peak_i, pp_i, last_i = pick_indices(step)
-    diag.append('Frame indices -> peak: %s  postpeak: %s  last: %s'
-                % (str(peak_i), str(pp_i), str(last_i)))
+    diag.append('Frame indices -> postpeak: %s  last: %s'
+                % (str(pp_i), str(last_i)))
 
-    for idx, nm in ((peak_i, 'omega_peak.csv'),
-                    (pp_i, 'omega_postpeak.csv'),
+    for idx, nm in ((pp_i, 'omega_postpeak.csv'),
+                    (pp_i, 'omega_fully_cracked.csv'),
                     (last_i, 'omega_last.csv')):
         fr = step.frames[idx] if (idx is not None and 0 <= idx < nf) else None
         n, mx = write_omega_csv(fr, os.path.join(pd_dir, nm))

@@ -1,245 +1,74 @@
-﻿# Reproducibility guide
+# Reproducing the FRACMATH study
 
-This guide lists the reviewer-facing steps for reproducing the simulations and comparison figures stored in this repository.
+The current manuscript uses ten material examples, completed fixed-increment MATLAB-Abaqus bending comparisons, an element-area/Oliver width study, a two-driver CPU equivalent-strain comparison, and MATLAB panel/torsion examples. [softwarex/REPRODUCE.md](softwarex/REPRODUCE.md) gives the detailed sequence. [VALIDATION_SCOPE.md](softwarex/VALIDATION_SCOPE.md) explains the limits.
 
-Run each workflow from the folder listed in that section. The scripts use relative paths.
+## Environment
 
-## 0. Clone and prepare the repository
+- MATLAB R2024b on Windows 11 for the recorded structural runs.
+- Parallel Computing Toolbox and a supported GPU for the optional hybrid backend.
+- Abaqus/Standard 2024 and configured Intel Fortran for Abaqus runs.
+- Python dependencies: `python -m pip install -r requirements.txt`.
+- TeX with TikZ for the native flowchart, and Poppler `pdftoppm` for PDF image comparison.
 
-```bash
-git clone --branch codex/joss-draft https://github.com/jaymavani7/JOSS_FRACMATH.git
-cd JOSS_FRACMATH
-git lfs install
-git lfs pull
-python -m pip install -r requirements.txt
+## First MATLAB run
+
+Open `softwarex/start_here.m` and press Run. The supplied medium mesh uses 2,000 fixed increments to a final prescribed displacement of -0.1 mm, Oliver width, modified von Mises equivalent strain and one CPU thread. It writes to `softwarex/student_results`. Set `show_figures = false` for a headless run.
+
+The bare solver in `3pb/matlab` has separate historical defaults. Use `start_here.m` or the study runner to select the current manuscript mesh and settings explicitly.
+
+## Current figure reconstruction
+
+From the repository root:
+
+```powershell
+python softwarex/plot_current_figures.py --output C:/runs/current_figures
+python softwarex/verify_current_figures.py --workspace C:/runs/current_figure_check
 ```
 
-Required external software:
+The figure scripts read the fixed-increment extension, the equivalent-strain archive and the supplied 3D figure sources. Figure 4 selects two completed load-CMOD histories from the preserved five-run archive. It has no load-displacement panel. The scripts do not solve the model. The native damage-update flowchart is in `softwarex/figure_sources/damage_update_flowchart.tex`.
 
-- MATLAB for all MATLAB workflows.
-- Abaqus/CAE and Abaqus/Standard for the Abaqus validation workflow.
-- A Fortran compiler configured with Abaqus for the UMAT.
-- Python with `numpy` and `matplotlib` for plotting.
+Figure 4 includes the published experimental 100 mm beam trace stored in [experimental_2d](softwarex/reproducibility/experimental_2d/README.md). [extract_published_beam_curve.py](softwarex/extract_published_beam_curve.py) recovers its vertices from the native author figure and records source hashes and axis calibration. The open markers select actual graphic vertices; they are not generated from simulation results. The figure shows CMOD from 0 to 0.16 mm; the recovered experimental trace extends to 0.3363 mm. The exact experimental notch width, loading control and replicate identity are unverified, and the numerical parameters are not fitted to the trace.
 
-Optional fast smoke check from the repository root:
+## Material examples
 
-```matlab
-addpath('tests')
-run_smoke_checks
+```powershell
+python softwarex/run_material_examples.py --workspace softwarex/reproducibility/material_examples --check
 ```
 
-This check verifies that key paper assets, benchmark input files, generated result files, and documentation files are present and readable. It is not a substitute for the full workflows below.
+This rechecks the ten saved states. Fresh compilation and MATLAB execution require an empty output folder and the software listed above; omit `--check` for that workflow. The ten saved examples are the manuscript material verification set.
 
-## 1. Reproduce the 2D 3PB MATLAB simulation
+## Fixed-increment structural studies
 
-Working folder:
+[COMPARISON_EXTENSION.md](softwarex/COMPARISON_EXTENSION.md) documents preparation and sequential execution. The completed medium/fine Abaqus cases and their MATLAB references use the same exact mesh, 2,000 fixed increments and final displacement of -0.1 mm. The builder sets `ABQ_INCREMENT_MODE=fixed`; unconverged points are not accepted through a NO STOP override.
 
-```text
-3pb/matlab
+Original fixed baseline/coarse failures are retained. The baseline 20,000-increment retry also failed after 5,174 converged increments (failure during attempt 5,175); its diagnostic record is `softwarex/reproducibility/fixed_increment_retry/baseline/`. The coarse 4,000-increment comparison completed and passed exact-mesh, schedule, loading-coverage and finite-history checks. Failed fixed jobs are not replaced with adaptive histories. [MESH_STUDY.md](softwarex/MESH_STUDY.md) covers the three-mesh `sqrt(2*A)`/Oliver comparison.
+
+## 3D examples
+
+The three-mesh pure-tension archive is `softwarex/reproducibility/unified_softening_20261014/mesh_study/`. It supports numerical mesh consistency. The mixed-mode panel and imposed-twist torsion fields are qualitative demonstrations. No experimental 3D curve or Abaqus torsion response is claimed. Nooru-Mohamed remains the benchmark author attribution.
+
+## Timing interpretation
+
+MATLAB measures assembly, factorization, backsolve, damage and remaining load-loop work. Abaqus `.msg` gives combined sparse-solver time and solution counts. The remainder of the Abaqus wall time is not assembly alone. MATLAB values are saved reference observations; the fixed-increment Abaqus timings are separate fresh observations and include analysis/output.
+
+Separate material-call timers and native profiles are described in [ABAQUS_TIMING_SCOPE.md](softwarex/ABAQUS_TIMING_SCOPE.md). They do not provide complete Abaqus assembly wall time. The five-configuration timing study and all three observations are retained; no full sparse GPU result is claimed.
+
+## Numerical equality
+
+Use the recorded mesh, material law, increment schedule and backend when comparing arrays. Check finite histories, prescribed displacement coverage and post-update residuals. Matching increment counts does not imply matching nonlinear equilibrium accuracy. Runtime, timestamps and PDF metadata are not exact reproduction targets. CPU/GPU comparisons use tolerances rather than a promise of bit-for-bit equality.
+
+## Two equivalent-strain definitions
+
+[The study guide](softwarex/EQUIVALENT_STRAIN_STUDY.md) describes modified von Mises and Rankine stress. The selected completed runs use one exact coarse mesh, Oliver width and 2,000 fixed increments. The UMAT and hybrid GPU kernel retain the default modified-von-Mises definition.
+
+## Final manuscript Figure 6
+
+The final figure is generated from numerical arrays by `softwarex/figure_sources/plot_torsion_evolution.py`. It contains original geometry and boundary-condition drawings, the reference torque-rotation curve, damage at increments 41, 61, 69, 80, 100 and 140, and three views at increment 140. The saved cache also retains increments 21 and 120. Dimensions are in mm; geometry is undeformed. Figure 6 uses the same turbo color map, 0.95-1.00 limits and d >= 0.95 display threshold as Figure 5.
+
+```powershell
+python softwarex/figure_sources/plot_torsion_evolution.py --output C:/runs/current_figures
 ```
 
-MATLAB command:
+The inputs are `softwarex/figure_sources/torsion/evolution_states.npz` and `torque_rotation_reference.csv`. No MATLAB rerun is required to reconstruct the figure. `evolution_provenance.json` records the state-cache hash and replay differences. The torque panel uses the original reference curve; recovered damage arrays are retained explicitly. The replay torque differs from the reference by at most 0.00341005% of its peak; the maximum damage-history difference is 3.35e-9 and the peak element-damage difference is 3.17e-11. These are provenance diagnostics, not additional equilibrium or experimental validation.
 
-```matlab
-solver_main_3pb
-```
-
-The solver reads:
-
-- `Gregoire_3PB/nodes.txt`
-- `Gregoire_3PB/elements.txt`
-- `Gregoire_3PB/top_nodes.txt`
-- `Gregoire_3PB/left_nodes.txt`
-- `Gregoire_3PB/right_nodes.txt`
-- `Gregoire_3PB/cmod1.txt`
-- `Gregoire_3PB/cmod2.txt`
-
-The main outputs are written to:
-
-```text
-3pb/matlab/Gregoire_3PB/results
-```
-
-Expected reviewer files:
-
-- `matlab_load_cmod.csv`
-- `matlab_timing.txt`
-- `matlab_load_cmod_fig.png`
-- `fig_damage_peak.png`
-- `fig_damage_postpeak.png`
-- `fig_damage_last_step.png`
-- `simulation_video.mp4`
-
-## 2. Reproduce the 2D 3PB Abaqus/UMAT simulation
-
-Working folder:
-
-```text
-3pb/abaqus
-```
-
-Main command:
-
-```bash
-abaqus cae noGUI=run_3pb_abaqus_OLIVER_T3_FAST.py
-```
-
-Optional environment variables:
-
-```bash
-set ABQ_CPUS=4
-set ABQ_FIELD_FREQ=100
-set ABQ_AUTO_PLOT=1
-```
-
-Important files:
-
-- `run_3pb_abaqus_OLIVER_T3_FAST.py`: builds the model, writes the Oliver T3 bandwidth table, runs Abaqus, extracts response data, and plots results.
-- `cdm_umat_2d_OLIVER_T3_FAST.for`: Abaqus UMAT with the same modified von Mises damage model and Oliver direction-dependent bandwidth used in MATLAB.
-- `Gregoire_3PB/Gregoire_3PB.odb`: Abaqus output database, tracked with Git LFS.
-
-The main outputs are written to:
-
-```text
-3pb/abaqus/Gregoire_3PB/results
-```
-
-Expected reviewer files:
-
-- `abaqus_load_cmod.csv`
-- `abaqus_timing.txt`
-- `abaqus_load_cmod_fig.png`
-- `abaqus_fig_damage_peak.png`
-- `abaqus_fig_damage_postpeak.png`
-- `abaqus_fig_damage_last_step.png`
-
-## 3. Recreate the MATLAB-vs-Abaqus comparison figures
-
-Working folder:
-
-```text
-3pb/comparison
-```
-
-Commands:
-
-```bash
-python plot_comparison.py
-python plot_image_comparison.py
-```
-
-Inputs are read from the MATLAB and Abaqus result folders. Outputs are written into `3pb/comparison/`.
-
-Expected reviewer files:
-
-- `comparison_summary.md`
-- `comparison_load_cmod.png`
-- `runtime_comparison.png`
-- `performance_breakdown.png`
-- `time_comparison_bar.png`
-
-The stored summary reports peak load, CMOD at peak, wall-clock time, and total process time for MATLAB and Abaqus.
-
-## 4. Reproduce the 3D Nooru-Mohamed benchmark
-
-Working folder:
-
-```text
-Noor mohammad/Mesh
-```
-
-Optional mesh and boundary-condition visualization:
-
-```matlab
-visulizaiton
-```
-
-Damage simulation command:
-
-```matlab
-opts = struct();
-opts.nIncr = 900;
-opts.load_path = '4c';
-opts.snapshot_stride = 1;
-opts.live_damage_thresh = 0.005;
-opts.save_damage_thresh = 0.95;
-opts.show_live = true;
-opts.live_stride = 1;
-opts.show_mesh = true;
-opts.save_show_mesh = true;
-opts.damage_colormap = 'turbo';
-opts.damage_clim_mode = 'visible';
-opts.bandwidth_method = 'oliver';
-damage_static('Job-1', opts);
-```
-
-The solver reads files such as:
-
-- `Job-1_nodes.txt`
-- `Job-1_elements.txt`
-- `Job-1_top_nodes.txt`
-- `Job-1_bottom_nodes.txt`
-- `Job-1_left_nodes.txt`
-- `Job-1_right_nodes.txt`
-- `Job-1_BCs.txt`
-
-The main outputs are written to:
-
-```text
-Noor mohammad/Mesh/out_NR_vectorized_LIVE_damage_mesh
-```
-
-Additional stored snapshots are in:
-
-```text
-```
-
-## 5. Reproduce the 3D torsion benchmark
-
-Working folder:
-
-```text
-Torsion/working
-```
-
-MATLAB command:
-
-```matlab
-run_torsion
-```
-
-The solver reads:
-
-- `Job-1_nodes.txt`
-- `Job-1_elements.txt`
-- `Job-1_left_nodes.txt`
-- `Job-1_right_nodes.txt`
-
-The main outputs are written to:
-
-```text
-Torsion/working/out_torsion_LIVE_ONLY_OLIVER
-```
-
-Expected reviewer files include load/torque curves, CMOD tables, damage snapshots, and an animation MP4.
-
-## 6. Rebuild the theory manual
-
-Working folder:
-
-```text
-doc
-```
-
-The PDF is already stored as:
-
-```text
-doc/theory_manual.pdf
-```
-
-To rebuild from source with a local LaTeX installation:
-
-```bash
-pdflatex theory_manual.tex
-pdflatex theory_manual.tex
-```
+For vertically stacked tetrahedron-face blocks, element owners must be tiled in the same block order. This mapping is corrected in the plotting script and native MATLAB visualization helpers. The material equations and structural increment controls are unchanged. Earlier purple-background raster panels and the supplied published geometry illustration are not used in the final manuscript.
