@@ -48,7 +48,7 @@ Damage models are available in commercial programs such as ATENA [@cervenka2008]
 
 Open-source programs such as OOFEM [@patzak2012] and Kratos Multiphysics [@dadvand2010] also include regularized damage models. These programs support many types of analysis. However, to follow or change one material model, a user may first need to understand a substantial part of the program.
 
-FRACMATH provides a smaller MATLAB implementation focused on regularized continuum damage. Users can change the equivalent strain, characteristic length or damage law and examine the effect on the response. Vectorization replaces repeated element loops with array calculations [@rahman2013; @cuvelier2016]. A hybrid CPU-GPU version and an independent Abaqus user material subroutine (UMAT) are also provided. The work presents the software and its checks, using an established constitutive model.
+FRACMATH provides a smaller MATLAB implementation focused on regularized continuum damage. Users can change the equivalent strain, characteristic length or damage law and examine the effect on the response. Vectorization replaces repeated element loops with array calculations [@rahman2013; @cuvelier2016]. A hybrid CPU-GPU version and an independent Abaqus user material subroutine (UMAT) are also provided. The work presents the software and its checks. The constitutive model itself is established.
 
 # Software design
 
@@ -72,7 +72,7 @@ $$
 h(\mathbf{n}) = \frac{2}{\displaystyle\sum_{a=1}^{n_v}\left|\nabla N_a\cdot\mathbf{n}\right|}.
 $$
 
-The unit vector $\mathbf n$ is the local crack normal, taken in the maximum-principal-strain direction. The shape function $N_a$ weights the displacement at local node $a$, and $\nabla N_a$ is its spatial gradient. The mesh uses four-node tetrahedral (TET4) elements in 3D and three-node triangular (T3) elements in 2D, so $n_v$ is four and three, respectively. The crack direction is calculated from the full strain tensor in 3D and the in-plane tensor in 2D.
+The unit vector $\mathbf n$ is the local crack normal, taken in the maximum-principal-strain direction. The shape function $N_a$ weights the displacement at local node $a$. $\nabla N_a$ is its spatial gradient. The mesh uses four-node tetrahedral (TET4) elements in 3D and three-node triangular (T3) elements in 2D, so $n_v$ is four and three, respectively. The crack direction is calculated from the full strain tensor in 3D and the in-plane tensor in 2D.
 
 The 2D example starts from `softwarex/start_here.m`. This file sets the increments, CPU threads, CPU or GPU version, width and equivalent strain, then calls `solver_main_3pb.m`. Text files provide nodes, elements and node sets for supports, loading and crack-mouth opening displacement (CMOD).
 
@@ -80,7 +80,7 @@ Before loading, FRACMATH reads the mesh, material properties and boundary condit
 
 The 3D examples use the same damage law, with the crack direction calculated from the full strain tensor. Their solution procedures differ. Pure tension uses Newton-Raphson iterations to satisfy force equilibrium and reduces the loading increment when needed. Mixed-mode loading uses a measure of local opening to control loading while the boundary displacements and equilibrium are solved together. Torsion repeats the displacement solution and applies only part of the calculated damage change before solving again.
 
-Element calculations are carried out together in MATLAB arrays, rather than in a separate loop for each element [@rahman2013; @cuvelier2016]. In the hybrid version, element strains and damage are calculated on the GPU because these calculations can be performed independently. The element results return to the CPU, which assembles the global stiffness matrix and solves for nodal displacements. Both 2D versions use Cholesky factorization for the sparse system, with LU factorization as a fallback.
+Element calculations are carried out together in MATLAB arrays, rather than in a separate loop for each element [@rahman2013; @cuvelier2016]. In the hybrid version, element strains and damage are calculated on the GPU because these calculations can be performed independently. The element results return to the CPU, which assembles the global stiffness matrix and solves for nodal displacements. Both 2D versions use Cholesky factorization for the sparse system. If this factorization fails, the solver uses LU factorization.
 
 Abaqus uses the material model through the UMAT [@abaqusUser2024]. During its equilibrium iterations, Abaqus sends strain and stored state variables to the UMAT. The UMAT calculates stress, updates the state variables and returns the secant material stiffness. Abaqus assembles and solves the global equations and repeats this process as needed. The 2D MATLAB solver makes one damage update per increment, whereas the 3D tension and mixed-mode solvers iterate until their equilibrium tolerance is met.
 
@@ -88,7 +88,7 @@ The UMAT uses the supplied element gradients for Oliver's width. Missing entries
 
 # Research impact statement
 
-The authors used FRACMATH to study how mesh size, crack-band width and the choice of equivalent strain affect the calculated response in three-point bending. They also used it to compare three meshes in the Nooru-Mohamed tension example. The [model inputs, output histories and plotting scripts](https://github.com/jaymavani7/JOSS_FRACMATH/tree/main/softwarex) accompany these studies.
+Source code, models, numerical histories and plotting scripts are available in the [FRACMATH package](https://github.com/jaymavani7/JOSS_FRACMATH/tree/main/softwarex).
 
 The material model is checked with ten strain histories: zero strain, elastic and damaging tension, compression, pure shear, biaxial strain, rotated strain, unloading, reloading and split input. MATLAB and the UMAT give equivalent strain, history, stress and damage within the tolerance of $2\times10^{\text{-}10}$ absolute plus $2\times10^{\text{-}10}$ relative difference.
 
@@ -104,13 +104,13 @@ The medium-mesh peaks are 4.205 kN in MATLAB and 4.087 kN in Abaqus, a 2.88% dif
 
 : Three-point bending peak loads for the two crack-band width definitions.
 
-The peak-load range divided by the three-mesh mean is 6.80% for the area-based width and 6.19% for Oliver's width.
+The peak-load range divided by the three-mesh mean is 6.80%, compared with 6.19% for Oliver's width.
 
 On the coarse mesh, modified von Mises and Rankine stress give peak loads of 4.194 and 4.781 kN, respectively. The difference is 13.99%, although the other settings are unchanged. Both runs reach $\text{-}0.1$ mm, with maximum force imbalances after the damage update of 1.13-1.21%. The two measures give different responses because modified von Mises uses the strain invariants and strength ratio, whereas Rankine stress uses the largest positive undamaged principal stress.
 
 ![Two-dimensional sensitivity studies of the three-point bending beam with 2,000 increments.](figures/equivalent_strain_comparison.pdf){width=65%}
 
-The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{\text{-}6}$, and the largest residual is $9.69\times10^{\text{-}7}$. The three meshes give similar responses for this loading case.
+The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{\text{-}6}$. The largest residual is $9.69\times10^{\text{-}7}$. The three meshes give similar responses for this loading case.
 
 ```{=latex}
 \FloatBarrier
