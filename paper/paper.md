@@ -20,7 +20,7 @@ bibliography: paper.bib
 header-includes:
   - |
     ```{=latex}
-    \IfFileExists{placeins.sty}{\usepackage{placeins}}{\providecommand{\FloatBarrier}{\clearpage}}
+    \IfFileExists{placeins.sty}{\usepackage{placeins}}{\providecommand{\FloatBarrier}{\expandafter\ifx\csname @deferlist\endcsname\empty\else\clearpage\fi}}
     \AtBeginDocument{\ifdefined\DraftwatermarkOptions\DraftwatermarkOptions{text={}}\fi}
     \AtBeginDocument{\ifdefined\rightlinenumbers\rightlinenumbers\setlength{\linenumbersep}{5pt}\fi}
     \renewenvironment{figure}[1][]{\origfigure[!htbp]}{\endorigfigure}
@@ -94,7 +94,7 @@ The material model is checked with ten strain histories: zero strain, elastic an
 
 The medium-mesh peaks are 4.205 kN in MATLAB and 4.087 kN in Abaqus, a 2.88% difference relative to Abaqus. The fine-mesh peaks are 4.459 and 4.339 kN, a 2.78% difference. Abaqus accepts only converged increments.
 
-![Fixed-increment 2D comparison. (a) Beam geometry and medium CPS3 mesh. (b,c) Completed medium- and fine-mesh load-CMOD responses. Dots mark peak loads.](figures/figure1_fixed_advanced.pdf){width=100%}
+![Fixed-increment 2D comparison. (a) Beam geometry and medium CPS3 mesh. (b,c) Completed medium- and fine-mesh load-CMOD responses. Dots mark peak loads.](figures/figure1_fixed_advanced.pdf){width=79%}
 
 | Mesh | Area-based width (kN) | Oliver's width (kN) |
 |:--|--:|--:|
@@ -108,7 +108,7 @@ The peak-load range divided by the three-mesh mean is 6.80% for the area-based w
 
 On the coarse mesh, modified von Mises and Rankine stress give peak loads of 4.194 and 4.781 kN, respectively. The difference is 13.99%, although the other settings are unchanged. Both runs reach $\text{-}0.1$ mm, with maximum force imbalances after the damage update of 1.13-1.21%. The two measures give different responses because modified von Mises uses the strain invariants and strength ratio, whereas Rankine stress uses the largest positive undamaged principal stress.
 
-![Two-dimensional sensitivity studies of the three-point bending beam with 2,000 increments.](figures/equivalent_strain_comparison.pdf){width=100%}
+![Two-dimensional sensitivity studies of the three-point bending beam with 2,000 increments.](figures/equivalent_strain_comparison.pdf){width=65%}
 
 The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{-6}$; the largest residual is $9.69\times10^{-7}$. The three meshes give similar responses for this loading case.
 
@@ -119,9 +119,9 @@ The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. 
 \setlength{\intextsep}{4pt}
 ```
 
-![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=100%}
+![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=65%}
 
-![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=100%}
+![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68%}
 
 ```{=latex}
 \endgroup
@@ -150,13 +150,13 @@ The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire
 \setlength{\intextsep}{4pt}
 ```
 
-![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=100%}
+![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=90%}
 
-![Damage at six increments. The torque–rotation markers in panel (b) identify these states.](figures/torsion_damage_progression.pdf){width=100%}
+![Damage at six increments. The torque–rotation markers in panel (b) identify these states.](figures/torsion_damage_progression.pdf){width=94%}
 
-![Final damage views. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=100%}
+![Final damage views. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=96%}
 
-![Torsion specimen halves. (n) Simulated halves at increment 140, separated along the weakest surface through the damage band. (o) Supplied schematic of separated halves for Brokenshire's torsion test [@brokenshire1996].](figures/torsion_specimen_halves.pdf){width=100%}
+![Torsion specimen halves. (n) Simulated halves at increment 140, separated along the weakest surface through the damage band. (o) Supplied schematic of separated halves for Brokenshire's torsion test [@brokenshire1996].](figures/torsion_specimen_halves.pdf){width=80%}
 
 # AI usage disclosure
 
