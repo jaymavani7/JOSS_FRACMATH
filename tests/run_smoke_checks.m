@@ -1,21 +1,21 @@
 function run_smoke_checks()
 root = fileparts(fileparts(mfilename('fullpath')));
-mesh = 'softwarex/reproducibility/fixed_increment_extension/medium/Gregoire_3PB/matlab_mesh';
-matlabResults = 'softwarex/reproducibility/fixed_increment_extension/medium/reference_matlab_oliver/matlab_load_cmod.csv';
-abaqusResults = 'softwarex/reproducibility/fixed_increment_extension/medium/Gregoire_3PB/results/abaqus_load_cmod.csv';
+mesh = 'benchmarks/reproducibility/fixed_increment_extension/medium/Gregoire_3PB/matlab_mesh';
+matlabResults = 'benchmarks/reproducibility/fixed_increment_extension/medium/reference_matlab_oliver/matlab_load_cmod.csv';
+abaqusResults = 'benchmarks/reproducibility/fixed_increment_extension/medium/Gregoire_3PB/results/abaqus_load_cmod.csv';
 requiredFiles = {
     'README.md'
     'LICENSE'
     'CITATION.cff'
     'REPRODUCIBILITY.md'
     'doc/theory_manual.pdf'
-    'softwarex/start_here.m'
-    'softwarex/reproducibility/2d/solver_main_3pb.m'
-    'softwarex/reproducibility/abaqus/cdm_umat_2d_OLIVER_T3_FAST.for'
-    'softwarex/plot_current_figures.py'
-    'softwarex/reproducibility/unified_softening_20261014/analysis/summary.json'
-    'softwarex/reproducibility/unified_softening_20261014/mixed_mode_solver_20261021/verification_summary.json'
-    'softwarex/reproducibility/timing_repeats/analysis/summary.json'
+    'benchmarks/start_here.m'
+    'benchmarks/reproducibility/2d/solver_main_3pb.m'
+    'benchmarks/reproducibility/abaqus/cdm_umat_2d_OLIVER_T3_FAST.for'
+    'benchmarks/plot_current_figures.py'
+    'benchmarks/reproducibility/unified_softening_20261014/analysis/summary.json'
+    'benchmarks/reproducibility/unified_softening_20261014/mixed_mode_solver_20261021/verification_summary.json'
+    'benchmarks/reproducibility/timing_repeats/analysis/summary.json'
     'Torsion/working/run_torsion.m'
     matlabResults
     abaqusResults

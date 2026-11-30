@@ -1,23 +1,23 @@
 # Implementation walkthrough
 
 The executable bending implementation is `3pb/matlab/solver_main_3pb.m`. Its
-`softwarex/reproducibility/2d/` copy is kept identical for the submission
+`benchmarks/reproducibility/2d/` copy is kept identical for the submission
 package. This is a documented implementation of established continuum damage
 and Oliver crack-band regularization, not a new constitutive law.
 
 ## Start with the supplied example
 
-From the repository root, open `softwarex/start_here.m` in MATLAB and press
+From the repository root, open `benchmarks/start_here.m` in MATLAB and press
 **Run**, or use:
 
 ```powershell
-matlab -batch "run('softwarex/start_here.m')"
+matlab -batch "run('benchmarks/start_here.m')"
 ```
 
 The entry script selects the supplied medium mesh, 2,000 fixed increments,
 -0.1 mm final prescribed displacement, one CPU thread, Oliver width and
 modified von Mises equivalent strain. It sets the solver controls explicitly
-and writes to `softwarex/student_results`, keeping the archived results
+and writes to `benchmarks/student_results`, keeping the archived results
 available. Set `show_figures = false` in the entry script when measuring time.
 The completed medium/fine MATLAB-Abaqus pairs use the same exact mesh within
 each pair and these same increment and displacement settings.
@@ -84,7 +84,7 @@ convergence, output and overhead. The separate material-call and native
 profiling diagnostics do not allocate this entire remainder for the current
 medium/fine jobs. Input/source hashes, actual fixed schedules, histories,
 timing files and analysis checks are in
-`softwarex/reproducibility/fixed_increment_extension/`.
+`benchmarks/reproducibility/fixed_increment_extension/`.
 
 ## Controlled mesh and formulation comparisons
 
@@ -96,9 +96,9 @@ follows element size but does not depend on strain direction. Coarse,
 medium and fine pairs retain their exact mesh, material parameters and
 2,000-increment displacement schedule.
 
-The current coarse-mesh CPU comparison uses two damage drivers: modified von Mises and Rankine stress. Figure 4 shows load versus CMOD. All use the same mesh, 2,000 fixed increments, Oliver width formula, tensile onset and exponential energy calibration. These are scalar-driver alternatives within the same damage update, not complete independently calibrated concrete models. Only modified von Mises uses fc/ft. See [EQUIVALENT_STRAIN_STUDY.md](../softwarex/EQUIVALENT_STRAIN_STUDY.md) for formulas, checks and reproduction commands.
+The current coarse-mesh CPU comparison uses two damage drivers: modified von Mises and Rankine stress. Figure 4 shows load versus CMOD. All use the same mesh, 2,000 fixed increments, Oliver width formula, tensile onset and exponential energy calibration. These are scalar-driver alternatives within the same damage update, not complete independently calibrated concrete models. Only modified von Mises uses fc/ft. See [EQUIVALENT_STRAIN_STUDY.md](../benchmarks/EQUIVALENT_STRAIN_STUDY.md) for formulas, checks and reproduction commands.
 
-[COMPARISON_EXTENSION.md](../softwarex/COMPARISON_EXTENSION.md) explains the
+[COMPARISON_EXTENSION.md](../benchmarks/COMPARISON_EXTENSION.md) explains the
 current execution and failure policy. Original failed fixed Abaqus cases
 are preserved. The coarse 4,000-increment pair passes actual schedule,
 complete loading-coverage and finite-output checks. The baseline 20,000-step
@@ -137,19 +137,19 @@ gradient table before material calls. The secant tangent may need many
 iterations during localization. The current matched medium/fine comparisons
 use one computational thread in each program.
 
-[SCALING_STUDY.md](../softwarex/SCALING_STUDY.md) specifies the manuscript
+[SCALING_STUDY.md](../benchmarks/SCALING_STUDY.md) specifies the manuscript
 size/mesh/hardware protocol with its own source hashes, response
 checks and timing scopes. Older baseline, constant-width and
 adaptive-increment records remain archive evidence; they are not the current
-manuscript comparison suite. [MESH_STUDY.md](../softwarex/MESH_STUDY.md) and
+manuscript comparison suite. [MESH_STUDY.md](../benchmarks/MESH_STUDY.md) and
 `compare_solver_diagnostics.py` replay those earlier records.
 
 ## Softening calibration in the 3D examples
 
-Current three-point bending, pure-tension, mixed-mode and torsion calculations use `epsilon_f = kappa_0/2 + G_F/(h*f_t)` and the exponential denominator `epsilon_f - kappa_0`, with `kappa_0 = f_t/E`. This includes elastic and post-peak tensile work. Current Nooru-Mohamed sources and verification are in `softwarex/reproducibility/unified_softening_20261014/`.
+Current three-point bending, pure-tension, mixed-mode and torsion calculations use `epsilon_f = kappa_0/2 + G_F/(h*f_t)` and the exponential denominator `epsilon_f - kappa_0`, with `kappa_0 = f_t/E`. This includes elastic and post-peak tensile work. Current Nooru-Mohamed sources and verification are in `benchmarks/reproducibility/unified_softening_20261014/`.
 
 Earlier mixed-mode image sources under `Noor mohammad/Mesh` use a post-onset calibration. They remain separate qualitative illustrations and are not the completed current calculation.
 
 ## Shared notation
 
-See [Symbols and code names](../softwarex/NOTATION.md) for the common definitions used in the paper, flowchart, MATLAB and UMAT.
+See [Symbols and code names](../benchmarks/NOTATION.md) for the common definitions used in the paper, flowchart, MATLAB and UMAT.

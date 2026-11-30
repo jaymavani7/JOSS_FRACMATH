@@ -21,7 +21,7 @@ C=======================================================================
 C  Paper notation: kappa_0=EPS0; equivalent strain=EQ;
 C  epsilon_f=EF; h=H; G_F=GF; nu=ANU; k=FCFT.
 C  KAPPA=STATEV(1); OMEGA=STATEV(2).
-C  See softwarex/NOTATION.md for shared symbol definitions.
+C  See benchmarks/NOTATION.md for shared symbol definitions.
       SUBROUTINE UMAT(STRESS, STATEV, DDSDDE, SSE, SPD, SCD,
      1  RPL, DDSDDT, DRPLDE, DRPLDT,
      2  STRAN, DSTRAN, TIME, DTIME, TEMP, DTEMP, PREDEF, DPRED,

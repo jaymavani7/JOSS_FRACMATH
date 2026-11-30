@@ -17,7 +17,7 @@ Please use GitHub Issues to report problems, unclear documentation, failed repro
 
 For user support, open a GitHub Issue with a short title and the
 workflow name, for example `3PB MATLAB solver`, `Abaqus UMAT`,
-`Nooru-Mohamed`, `torsion`, or `SoftwareX manuscript`.
+`Nooru-Mohamed`, `torsion`, or `FRACMATH manuscript`.
 
 ## Proposing changes
 
@@ -34,4 +34,4 @@ Small documentation fixes can be proposed directly in a pull request. For solver
 
 Contributions will be acknowledged according to their role and scope. If you
 use FRACMATH in research, please cite the software metadata in `CITATION.cff`.
-The Zenodo DOI in `CITATION.cff` identifies the earlier numerical-core archive. Cite the exact current Git commit and the SoftwareX article when it is published.
+The Zenodo DOI in `CITATION.cff` identifies the earlier numerical-core archive. Cite the exact current Git commit and the FRACMATH article when it is published.

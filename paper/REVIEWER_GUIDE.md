@@ -11,4 +11,4 @@ run_smoke_checks
 
 The check verifies bundled inputs, results, and documentation. The reproduction guide lists the commands for running the MATLAB and Abaqus examples.
 
-See the [study-specific reproduction guide](../softwarex/REPRODUCE.md) for the material-point tests, matched bending benchmarks, and three-dimensional studies. GPU and Abaqus dependencies apply to their respective reruns.
+See the [study-specific reproduction guide](../benchmarks/REPRODUCE.md) for the material-point tests, matched bending benchmarks, and three-dimensional studies. GPU and Abaqus dependencies apply to their respective reruns.

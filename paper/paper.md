@@ -74,7 +74,7 @@ $$
 
 The unit vector $\mathbf n$ is the local crack normal, taken in the maximum-principal-strain direction. The shape function $N_a$ weights the displacement at local node $a$. $\nabla N_a$ is its spatial gradient. The mesh uses four-node tetrahedral (TET4) elements in 3D and three-node triangular (T3) elements in 2D, so $n_v$ is four and three, respectively. The crack direction is calculated from the full strain tensor in 3D and the in-plane tensor in 2D.
 
-The 2D example starts from `softwarex/start_here.m`. This file sets the increments, CPU threads, CPU or GPU version, width and equivalent strain, then calls `solver_main_3pb.m`. Text files provide nodes, elements and node sets for supports, loading and crack-mouth opening displacement (CMOD).
+The 2D example starts from `benchmarks/start_here.m`. This file sets the increments, CPU threads, CPU or GPU version, width and equivalent strain, then calls `solver_main_3pb.m`. Text files provide nodes, elements and node sets for supports, loading and crack-mouth opening displacement (CMOD).
 
 Before loading, FRACMATH reads the mesh, material properties and boundary conditions. It calculates each element's elastic stiffness once. For each displacement increment, the 2D solver finds the nodal displacements using the damage from the previous increment. The resulting strains are used to calculate equivalent strain, crack direction and width, and to update history and damage. The element stiffness matrices are then assembled again, and the load, CMOD, damage and force imbalance are saved. This process continues to the final prescribed displacement.
 
@@ -88,7 +88,7 @@ The UMAT uses the supplied element gradients for Oliver's width. Missing entries
 
 # Research impact statement
 
-Source code, models, numerical histories and plotting scripts are available in the [FRACMATH package](https://github.com/jaymavani7/JOSS_FRACMATH/tree/main/softwarex).
+Source code, models, numerical histories and plotting scripts are available in the [FRACMATH package](https://github.com/jaymavani7/JOSS_FRACMATH/tree/main/benchmarks).
 
 The material model is checked with ten strain histories: zero strain, elastic and damaging tension, compression, pure shear, biaxial strain, rotated strain, unloading, reloading and split input. MATLAB and the UMAT give equivalent strain, history, stress and damage within the tolerance of $2\times10^{\text{-}10}$ absolute plus $2\times10^{\text{-}10}$ relative difference.
 

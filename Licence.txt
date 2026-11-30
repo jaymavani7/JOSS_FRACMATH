@@ -1,6 +1,6 @@
-﻿MIT License
+MIT License
 
-FRACMATH: SoftwareX companion software
+FRACMATH
 
 Copyright (c) 2026 Jaykumar Mavani and Madura Pathirage
 
