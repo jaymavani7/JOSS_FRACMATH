@@ -55,7 +55,7 @@ FRACMATH provides a smaller MATLAB implementation focused on regularized continu
 Damage initiates when $\kappa$ exceeds $\varepsilon_0 = f_t/E$. The exponential damage law is
 
 $$
-d = 1 - \frac{\varepsilon_0}{\kappa}\exp\left[-\frac{\kappa-\varepsilon_0}{\varepsilon_f-\varepsilon_0}\right].
+d = 1 \mathbin{\text{-}} \frac{\varepsilon_0}{\kappa}\exp\left[\text{-}\frac{\kappa\mathbin{\text{-}}\varepsilon_0}{\varepsilon_f\mathbin{\text{-}}\varepsilon_0}\right].
 $$
 
 The softening parameter is
@@ -64,7 +64,7 @@ $$
 \varepsilon_f = \frac{\varepsilon_0}{2} + \frac{G_F}{h\,f_t}.
 $$
 
-Damage is zero while $\kappa\leqslant\varepsilon_0$. The fracture energy is $G_F$, and $h$ is the crack-band width. For uniaxial tension with fixed width, the elastic and softening parts give a total tensile work per unit volume of $f_t(\varepsilon_f-\varepsilon_0/2)=G_F/h$.
+Damage is zero while $\kappa\leqslant\varepsilon_0$. The fracture energy is $G_F$, and $h$ is the crack-band width. For uniaxial tension with fixed width, the elastic and softening parts give a total tensile work per unit volume of $f_t(\varepsilon_f\mathbin{\text{-}}\varepsilon_0/2)=G_F/h$.
 
 The crack-band approach [@bazant1983] relates $h$ to the element geometry using Oliver's projection [@oliver1989]:
 
@@ -90,7 +90,7 @@ The UMAT uses the supplied element gradients for Oliver's width. Missing entries
 
 The authors used FRACMATH to study how mesh size, crack-band width and the choice of equivalent strain affect the calculated response in three-point bending. They also used it to compare three meshes in the Nooru-Mohamed tension example. The [model inputs, output histories and plotting scripts](https://github.com/jaymavani7/JOSS_FRACMATH/tree/main/softwarex) accompany these studies.
 
-The material model is checked with ten strain histories: zero strain, elastic and damaging tension, compression, pure shear, biaxial strain, rotated strain, unloading, reloading and split input. MATLAB and the UMAT give equivalent strain, history, stress and damage within the tolerance of $2\times10^{-10}$ absolute plus $2\times10^{-10}$ relative difference.
+The material model is checked with ten strain histories: zero strain, elastic and damaging tension, compression, pure shear, biaxial strain, rotated strain, unloading, reloading and split input. MATLAB and the UMAT give equivalent strain, history, stress and damage within the tolerance of $2\times10^{\text{-}10}$ absolute plus $2\times10^{\text{-}10}$ relative difference.
 
 The medium-mesh peaks are 4.205 kN in MATLAB and 4.087 kN in Abaqus, a 2.88% difference relative to Abaqus. The fine-mesh peaks are 4.459 and 4.339 kN, a 2.78% difference. Abaqus accepts only converged increments.
 
@@ -110,7 +110,7 @@ On the coarse mesh, modified von Mises and Rankine stress give peak loads of 4.1
 
 ![Two-dimensional sensitivity studies of the three-point bending beam with 2,000 increments.](figures/equivalent_strain_comparison.pdf){width=65%}
 
-The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{-6}$, and the largest residual is $9.69\times10^{-7}$. The three meshes give similar responses for this loading case.
+The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{\text{-}6}$, and the largest residual is $9.69\times10^{\text{-}7}$. The three meshes give similar responses for this loading case.
 
 ```{=latex}
 \FloatBarrier
