@@ -2,11 +2,13 @@
 
 This repository contains the code, input data, generated results, and documentation for the JOSS paper:
 
-**FRACMATH: A vectorized MATLAB framework for continuum damage mechanics with crack-band regularization**
+**FRACMATH: A vectorized MATLAB framework for crack-band regularized continuum damage with hybrid GPU implementation**
 
 Authors: Jaykumar Mavani and Madura Pathirage, Department of Civil, Construction, and Environmental Engineering, University of New Mexico.
 
 The GitHub repository is `jaymavani7/JOSS_FRACMATH`, and the software described in the paper is `FRACMATH`.
+
+The [current JOSS manuscript](paper/paper.md) and [reviewer guide](paper/REVIEWER_GUIDE.md) identify the research snapshot used for the reported results. This branch includes the earlier benchmark workflows described below.
 
 ## What is included
 
