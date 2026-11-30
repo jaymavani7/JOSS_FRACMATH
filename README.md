@@ -4,7 +4,7 @@ FRACMATH is a vectorized MATLAB framework for crack-band regularized continuum d
 
 ## Download and first run
 
-Use the [current release](https://github.com/Jaykumar9033/FRACMATH/releases/tag/current), or clone this repository. Record the exact Git commit used. The `current` label and `main` branch can change; a commit identifies a fixed package.
+Clone this repository and record the exact Git commit used to reproduce a result.
 
 1. Open `benchmarks/start_here.m` in MATLAB and press **Run**.
 2. The supplied medium-mesh three-point bending example uses 2,000 increments, Oliver's width and modified von Mises equivalent strain.
@@ -71,10 +71,20 @@ All five timing configurations are retained. MATLAB load-loop time and Abaqus an
 
 The code is [MIT licensed](LICENSE). [CITATION.cff](CITATION.cff) describes the current package; cite its exact commit. [DOI 10.5281/zenodo.23138595](https://doi.org/10.5281/zenodo.23138595) identifies the earlier numerical-core archive, not the current submission package.
 
-Use [GitHub Issues](https://github.com/Jaykumar9033/FRACMATH/issues) for questions. See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions.
+Use [GitHub Issues](https://github.com/jaymavani7/JOSS_FRACMATH/issues) for questions. See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions.
 
 Code support: [Jaykumar Mavani](mailto:jmavani@unm.edu). The paper corresponding author remains Madura Pathirage. The final torsion figure is reproduced from saved numerical arrays, using the code and data described in [REPRODUCE.md](benchmarks/REPRODUCE.md#final-manuscript-figure-6).
 
 ## Development history
 
-The current simulation package comes from [FRACMATH commit 1a27497](https://github.com/Jaykumar9033/FRACMATH/tree/1a27497e8a9fb72b4128cf63c5b3ffb803c8f28b). See the [historical branch](https://github.com/Jaykumar9033/FRACMATH/commits/archive/pre-rewrite-history/) for the July–October development record.
+FRACMATH was developed across two GitHub repositories. The timeline distinguishes dates recorded in Git from dates supported by a public review or release record. All dates below are UTC.
+
+| Date | Record |
+| --- | --- |
+| May–June 2026 | The original JOSS repository was created on May 24, and its first recorded commit was made the same day. [Original commit history](https://github.com/jaymavani7/JOSS_FRACMATH/commits/db5e7fd4b7e2a41f665717f31ebc06f7fcdd366c/) |
+| July 1, 2026 | The public JOSS pre-review linked this repository. The review was closed after screening, where the editor raised the limited public development record. [Pre-review record](https://github.com/openjournals/joss-reviews/issues/10849) |
+| July 10–October 22, 2026 | The recovered branch contains 80 original commits covering work in the other FRACMATH repository. The commit dates document when changes were recorded. [Recovered Git history](https://github.com/Jaykumar9033/FRACMATH/commits/archive/pre-rewrite-history/) |
+| October 29, 2026 | The other repository published a GitHub release. [Release record](https://github.com/Jaykumar9033/FRACMATH/releases/tag/current) |
+| November 30, 2026 | The current software, benchmark inputs and results, documentation, and JOSS manuscript were brought together in this repository. The integration retained the original commit ancestry. [Integration commit](https://github.com/jaymavani7/JOSS_FRACMATH/commit/58d09cd09d15c7bcce4aa8864e057c791865f5dc) |
+
+The July pre-review and October release establish public milestones. The recovered commit history provides additional evidence of development. Current maintenance and reproducibility feedback are tracked through this repository's [issues](https://github.com/jaymavani7/JOSS_FRACMATH/issues) and [pull requests](https://github.com/jaymavani7/JOSS_FRACMATH/pulls).
