@@ -160,7 +160,7 @@ The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire
 
 # AI usage disclosure
 
-OpenAI Codex (GPT-6) assisted with manuscript editing, formatting and preparation of the JOSS figures and PDF. Generative AI was also used earlier for wording, formatting and implementation support. The authors reviewed and edited the content and take responsibility for the scientific claims, equations, code, results, figures and references.
+Generative AI tools were used to assist with wording, formatting and implementation support. The authors reviewed and edited the content and take full responsibility for it.
 
 # Acknowledgements
 
