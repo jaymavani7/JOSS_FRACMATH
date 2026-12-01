@@ -52,7 +52,7 @@ FRACMATH provides a smaller MATLAB implementation focused on regularized continu
 
 # Software design
 
-Damage initiates when $\kappa$ exceeds $\varepsilon_0 = f_t/E$. The exponential damage law is
+The strain-history variable $\kappa$ stores the largest equivalent strain reached during loading. The uniaxial tensile strength is $f_t$, and Young's modulus is $E$. Damage initiates when $\kappa$ exceeds $\varepsilon_0 = f_t/E$. The exponential damage law is
 
 $$
 d = 1 \mathbin{\text{-}} \frac{\varepsilon_0}{\kappa}\exp\left[\text{-}\frac{\kappa\mathbin{\text{-}}\varepsilon_0}{\varepsilon_f\mathbin{\text{-}}\varepsilon_0}\right].
