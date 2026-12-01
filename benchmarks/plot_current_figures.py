@@ -115,8 +115,8 @@ def figure_one(workspace, curves, output):
     coordinates = nodes[:, 1:3]
     edges = np.vstack((triangles[:, [0, 1]], triangles[:, [1, 2]], triangles[:, [2, 0]]))
     edges = np.unique(np.sort(edges, axis=1), axis=0)
-    style = {"font.family": "DejaVu Sans", "font.size": 11,
-             "axes.labelsize": 11, "axes.titlesize": 12,
+    style = {"font.family": "DejaVu Sans", "font.size": 14,
+             "axes.labelsize": 14, "axes.titlesize": 15,
              "axes.spines.top": False, "axes.spines.right": False}
     with plt.rc_context(style):
         figure = plt.figure(figsize=(10, 7.3), layout="constrained")
@@ -124,15 +124,15 @@ def figure_one(workspace, curves, output):
         axis = figure.add_subplot(grid[0, :])
         axis.add_collection(LineCollection(coordinates[edges], colors="#9eb0be",
                                            linewidths=.17, rasterized=True))
-        axis.set(xlim=(-7, 357), ylim=(-17, 113), xlabel="x [mm]", ylabel="y [mm]")
+        axis.set(xlim=(-7, 357), ylim=(-17, 132), xlabel="x [mm]", ylabel="y [mm]")
         axis.set_aspect("equal")
-        axis.set_title("(a) Three-point bending: geometry and medium mesh", loc="left", fontweight="bold")
+        axis.set_title("(a) Three-point bending: geometry and medium mesh", loc="left", fontweight="bold", pad=10)
         axis.plot([50, 300], [0, 0], "^", color="#244660", markersize=10)
         axis.annotate("", xy=(50, -10), xytext=(300, -10),
                       arrowprops={"arrowstyle": "<->", "color": "#244660", "lw": 1.2})
-        axis.text(175, -9, "250 mm support span", ha="center", va="bottom", fontsize=9)
-        axis.annotate("Prescribed displacement", xy=(175, 100), xytext=(215, 109),
-                      color="#b64231", fontsize=10,
+        axis.text(175, -9, "250 mm support span", ha="center", va="bottom", fontsize=12)
+        axis.annotate("Prescribed displacement", xy=(175, 100), xytext=(207, 116),
+                      color="#b64231", fontsize=13,
                       arrowprops={"arrowstyle": "->", "color": "#b64231", "lw": 1.5})
         for column, (name, letter) in enumerate((("medium", "b"), ("fine", "c"))):
             axis = figure.add_subplot(grid[1, column])
@@ -147,9 +147,9 @@ def figure_one(workspace, curves, output):
             axis.set_ylim(0, 4.8)
             axis.set_yticks(np.arange(5))
             axis.set_title("(%s) %s mesh" % (letter, name.capitalize()), loc="left", fontweight="bold")
-            axis.text(.98, .95, "2,000 fixed increments\n" + r"$u_{final}=-0.1$ mm",
-                      transform=axis.transAxes, ha="right", va="top", fontsize=10)
-            axis.legend(frameon=False, loc="lower left", fontsize=10)
+            axis.text(.98, .95, "2,000 fixed increments\n" + r"$u_{final}$ = -0.1 mm",
+                      transform=axis.transAxes, ha="right", va="top", fontsize=13)
+            axis.legend(frameon=False, loc="lower left", fontsize=13)
         save(figure, output, "figure1_fixed_advanced", dpi=220)
 
 
