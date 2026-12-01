@@ -121,6 +121,8 @@ The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. 
 
 ![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=65%}
 
+![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=58%}
+
 ![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68%}
 
 ```{=latex}
