@@ -121,7 +121,7 @@ The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. 
 
 ![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=65%}
 
-![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=58%}
+![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=62%}
 
 ![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68%}
 
@@ -154,11 +154,11 @@ The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire
 
 ![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=90%}
 
-![Damage at six increments. The torque–rotation markers in panel (b) identify these states.](figures/torsion_damage_progression.pdf){width=94%}
+![Damage at six increments. Markers (a–f) on the torque–rotation curve in Figure 6(b) identify these states.](figures/torsion_damage_progression.pdf){width=94%}
 
-![Final damage views. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=96%}
+![Final damage views. (a) Top view. (b) Side view. (c) Opposite side. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=96%}
 
-![Torsion specimen halves. (n) Simulated halves at increment 140, separated along the weakest surface through the damage band. Grey crack faces have $d<0.95$. (o) Supplied schematic of separated halves for Brokenshire's torsion test [@brokenshire1996].](figures/torsion_specimen_halves.pdf){width=80%}
+![Torsion specimen halves. (a) Simulated halves at increment 140, separated along the weakest surface through the damage band. Grey crack faces have $d<0.95$. (b) Supplied schematic of separated halves for Brokenshire's torsion test [@brokenshire1996].](figures/torsion_specimen_halves.pdf){width=80%}
 
 # AI usage disclosure
 
