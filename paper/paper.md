@@ -22,7 +22,7 @@ header-includes:
     ```{=latex}
     \AtBeginDocument{\ifdefined\DraftwatermarkOptions\DraftwatermarkOptions{text={}}\fi}
     \AtBeginDocument{\ifdefined\rightlinenumbers\rightlinenumbers\setlength{\linenumbersep}{5pt}\fi}
-    \renewenvironment{figure}[1][]{\origfigure[!htbp]}{\endorigfigure}
+    \renewenvironment{figure}[1][!htbp]{\origfigure[#1]}{\endorigfigure}
     \renewcommand{\topfraction}{0.9}
     \renewcommand{\bottomfraction}{0.8}
     \renewcommand{\textfraction}{0.1}
@@ -121,9 +121,9 @@ The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. 
 
 ![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=65%}
 
-![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=62%}
+![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=62% fig-pos="!htb"}
 
-![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68%}
+![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68% fig-pos="!htb"}
 
 The second study uses small and large geometrically similar beams, each with three meshes. The problems have 3,772-101,088 degrees of freedom. Runs use an Intel Core i9-13900 processor, an NVIDIA RTX A2000 12 GB GPU and MATLAB R2024b Update 6. MATLAB CPU1 and CPU8 use one and eight computational threads. Abaqus CPU1 and CPU8 use `cpus=1` and `cpus=8`. MATLAB uses 2,000 fixed increments, while Abaqus uses the hardware study's saved increment settings.
 
