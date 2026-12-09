@@ -20,7 +20,6 @@ bibliography: paper.bib
 header-includes:
   - |
     ```{=latex}
-    \IfFileExists{placeins.sty}{\usepackage{placeins}}{\providecommand{\FloatBarrier}{\expandafter\ifx\csname @deferlist\endcsname\empty\else\clearpage\fi}}
     \AtBeginDocument{\ifdefined\DraftwatermarkOptions\DraftwatermarkOptions{text={}}\fi}
     \AtBeginDocument{\ifdefined\rightlinenumbers\rightlinenumbers\setlength{\linenumbersep}{5pt}\fi}
     \renewenvironment{figure}[1][]{\origfigure[!htbp]}{\endorigfigure}
@@ -112,22 +111,11 @@ On the coarse mesh, modified von Mises and Rankine stress give peak loads of 4.1
 
 The coarse, medium and fine meshes contain 35,917, 94,525 and 144,791 elements. Each run starts with 600 loading intervals. Subdivision of failed intervals gives 608, 605 and 602 accepted increments, respectively. The peak loads are 16.635, 16.395 and 16.521 kN. Their range is 1.45% of the three-mesh mean. All accepted increments meet the relative equilibrium tolerance of $10^{\text{-}6}$. The largest residual is $9.69\times10^{\text{-}7}$. The three meshes give similar responses for this loading case.
 
-```{=latex}
-\FloatBarrier
-\begingroup
-\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
-\setlength{\intextsep}{4pt}
-```
-
 ![Pure-tension responses on three meshes.](figures/nooru_tension_comparison.pdf){width=65%}
 
 ![Nooru-Mohamed mixed-mode boundary conditions. The front view shows the prescribed displacements and the node with $u_z=0$.](figures/nooru_boundary_conditions.pdf){width=62%}
 
 ![The updated mixed-mode calculation and its half-step check complete the loading path while meeting the original equilibrium tolerance.](figures/nooru_damage_completed_shared_bar.png){width=68%}
-
-```{=latex}
-\endgroup
-```
 
 The second study uses small and large geometrically similar beams, each with three meshes. The problems have 3,772-101,088 degrees of freedom. Runs use an Intel Core i9-13900 processor, an NVIDIA RTX A2000 12 GB GPU and MATLAB R2024b Update 6. MATLAB CPU1 and CPU8 use one and eight computational threads. Abaqus CPU1 and CPU8 use `cpus=1` and `cpus=8`. MATLAB uses 2,000 fixed increments, while Abaqus uses the hardware study's saved increment settings.
 
@@ -145,12 +133,6 @@ One-thread MATLAB has the lowest median MATLAB time for completing the loading i
 : Measured times in seconds for the five computing configurations. Each entry gives the median of three runs.
 
 The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire1996; @jefferson2004; @jefferson2005]. One end is fixed, and the other is rotated by 0.003 rad over 140 increments.
-
-```{=latex}
-\FloatBarrier
-\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
-\setlength{\intextsep}{4pt}
-```
 
 ![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=90%}
 
