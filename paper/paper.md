@@ -142,9 +142,9 @@ One-thread MATLAB has the lowest median MATLAB time for completing the loading i
 
 The torsion example uses a $400\times100\times100$ mm notched beam [@brokenshire1996; @jefferson2004; @jefferson2005]. One end is fixed, and the other is rotated by 0.003 rad over 140 increments.
 
-![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=90%}
+![Three-dimensional torsion example. (a) Model, TET4 mesh and boundary conditions, with dimensions in mm. (b) Torque-rotation response. (c,d) Top and side views.](figures/torsion_model_response.pdf){width=83%}
 
-![Damage at six increments. Markers (a–f) on the torque–rotation curve in Figure 6(b) identify these states.](figures/torsion_damage_progression.pdf){width=94%}
+![Damage at six increments. Markers (a–f) on the torque–rotation curve in Figure 6(b) identify these states.](figures/torsion_damage_progression.pdf){width=87%}
 
 ![Final damage views. (a) Top view. (b) Side view. (c) Opposite side. The color scale applies to both sets of damage panels.](figures/torsion_damage_final_views.pdf){width=96%}
 
