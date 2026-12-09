@@ -32,7 +32,7 @@ header-includes:
 
 # Summary
 
-Damage models describe stiffness loss in quasi-brittle materials, such as concrete and rock, and help predict their load-carrying capacity [@bazant1998]. This paper presents FRACMATH, an open MATLAB framework for two- and three-dimensional continuum damage analysis. FRACMATH gives researchers working examples for studying damage models. A user can change the equivalent strain, width or damage law while keeping the mesh and other material settings fixed. Source code, meshes, results, and plotting scripts are provided so the calculations can be reproduced and extended.
+Damage models describe stiffness loss in quasi-brittle materials such as concrete and rock [@bazant1998]. FRACMATH is an open MATLAB framework for two- and three-dimensional continuum damage analysis. Researchers can compare equivalent strains, crack-band widths and damage laws on the same mesh.
 
 # Statement of need
 
@@ -40,15 +40,15 @@ When a local model includes strain softening, deformation can concentrate in a b
 
 The crack-band method adjusts the softening law using an element length so that the tensile work per unit crack area equals the fracture energy.
 
-Material-point tests provide a first check before a modified model is used in a structural analysis. The supplied code, meshes and results allow others to repeat the calculations. The CPU and hybrid versions also provide a way to examine the time spent on element calculations, data transfer and the global solution.
+Material-point tests help researchers check modified models before structural analysis. The CPU and hybrid versions allow comparisons of element calculations, data transfer and the global solution.
 
 # State of the field
 
-Damage models are available in commercial programs such as ATENA [@cervenka2008], Abaqus [@abaqusTheory2024] and LS-DYNA [@lsdyna]. Some built-in softening models use an element characteristic length to relate the softening response to fracture energy. In an Abaqus user material subroutine, the developer specifies the stress update and uses the characteristic length to calculate the regularized softening parameters.
+Commercial programs such as ATENA [@cervenka2008], Abaqus [@abaqusTheory2024] and LS-DYNA [@lsdyna] include damage models. In an Abaqus user material subroutine, the developer specifies the stress update and uses the element characteristic length to regularize softening.
 
-Open-source programs such as OOFEM [@patzak2012] and Kratos Multiphysics [@dadvand2010] also include regularized damage models. These programs support many types of analysis. However, to follow or change one material model, a user may first need to understand a substantial part of the program.
+OOFEM [@patzak2012] and Kratos Multiphysics [@dadvand2010] include regularized damage models within general-purpose frameworks. FRACMATH provides a smaller MATLAB implementation for examining and modifying an individual damage model.
 
-FRACMATH provides a smaller MATLAB implementation focused on regularized continuum damage. Users can change the equivalent strain, characteristic length or damage law and examine the effect on the response. Vectorization replaces repeated element loops with array calculations [@rahman2013; @cuvelier2016]. A hybrid CPU-GPU version and an independent Abaqus user material subroutine (UMAT) are also provided. The work presents the software and its checks. The constitutive model itself is established.
+FRACMATH includes a hybrid CPU-GPU implementation and an independent Abaqus user material subroutine (UMAT) for comparison.
 
 # Software design
 
@@ -80,7 +80,7 @@ Before loading, FRACMATH reads the mesh, material properties and boundary condit
 
 The 3D examples use the same damage law, with the crack direction calculated from the full strain tensor. Their solution procedures differ. Pure tension uses Newton-Raphson iterations to satisfy force equilibrium and reduces the loading increment when needed. Mixed-mode loading uses a measure of local opening to control loading while the boundary displacements and equilibrium are solved together. Torsion repeats the displacement solution and applies only part of the calculated damage change before solving again.
 
-Element calculations are carried out together in MATLAB arrays, rather than in a separate loop for each element [@rahman2013; @cuvelier2016]. In the hybrid version, element strains and damage are calculated on the GPU because these calculations can be performed independently. The element results return to the CPU, which assembles the global stiffness matrix and solves for nodal displacements. Both 2D versions use Cholesky factorization for the sparse system. If this factorization fails, the solver uses LU factorization.
+MATLAB arrays group element calculations [@rahman2013; @cuvelier2016]. In the hybrid version, the GPU computes element strains and damage independently. The CPU assembles the global matrix and solves for displacements. Both 2D versions use sparse Cholesky factorization with LU as a fallback.
 
 Abaqus uses the material model through the UMAT [@abaqusUser2024]. During its equilibrium iterations, Abaqus sends strain and stored state variables to the UMAT. The UMAT calculates stress, updates the state variables and returns the secant material stiffness. Abaqus assembles and solves the global equations and repeats this process as needed. The 2D MATLAB solver makes one damage update per increment, whereas the 3D tension and mixed-mode solvers iterate until their equilibrium tolerance is met.
 
