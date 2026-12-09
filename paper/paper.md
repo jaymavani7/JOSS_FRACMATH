@@ -26,6 +26,14 @@ header-includes:
     \renewcommand{\topfraction}{0.9}
     \renewcommand{\bottomfraction}{0.8}
     \renewcommand{\textfraction}{0.1}
+    \setlength{\floatsep}{12pt}
+    \setlength{\textfloatsep}{12pt}
+    \setlength{\intextsep}{12pt}
+    \makeatletter
+    \setlength{\@fptop}{0pt}
+    \setlength{\@fpsep}{12pt}
+    \setlength{\@fpbot}{0pt plus 1fil}
+    \makeatother
     ```
 ---
 
